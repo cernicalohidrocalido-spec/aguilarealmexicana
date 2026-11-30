@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes zoosanitarios · Águila Real Mexicana</title>
+<meta name="description" content="Mapa de reportes ciudadanos aprobados por moderación en Aguascalientes. Ubicaciones generalizadas.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0e2a47;--brown:#3b2a1a;--gold:#b8862e;--gold-light:#d4a23a;--bg:#f7f4ef;--card:#fff;--ink:#2b2b2b;--mid:#5b5b5b;--line:#e2dccf}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif}
+  header{background:var(--navy);border-bottom:2px solid var(--gold);height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+  header a{color:var(--gold-light);text-decoration:none;font-weight:700;font-size:.92rem}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:1.5rem;color:var(--brown);margin:.2rem 0 .3rem}
+  .sub{color:var(--mid);margin:0 0 1rem;font-size:.95rem}
+  .controles{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+  select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  #mapa{height:62vh;min-height:360px;border-radius:14px;border:1px solid var(--line)}
+  .aviso{font-size:.85rem;color:var(--mid);margin-top:12px;line-height:1.6}
+  .popup img{max-width:220px;display:block;margin-top:6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← Águila Real Mexicana</a>
+  <a href="contacto.html">✉ Contacto</a>
+</header>
+<main>
+  <h1>Reportes zoosanitarios en Aguascalientes</h1>
+  <p class="sub">Reportes ciudadanos aprobados por moderación. Las ubicaciones están generalizadas para proteger a las aves y a las personas.</p>
+  <div class="controles">
+    <label>Grupo
+      <select id="filtro-grupo">
+        <option value="">Todos</option>
+        <option>Aves</option><option>Cerdos</option><option>Fauna silvestre</option>
+      </select>
+    </label>
+    <span id="conteo" style="color:var(--mid);font-size:.9rem;"></span>
+  </div>
+  <div id="mapa"></div>
+  <p class="aviso">¿Viste un águila herida o en peligro? Consulta el <a href="index.html#reporte-heridas" style="color:var(--gold);font-weight:600;">protocolo y los números de contacto</a>. Este mapa no diagnostica. Datos abiertos bajo licencia CC BY 4.0.</p>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const mapa = L.map('mapa').setView([21.88, -102.29], 9);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+const capa = L.layerGroup().addTo(mapa);
+let datos = [];
+
+const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function pintar() {
+  const grupo = document.getElementById('filtro-grupo').value;
+  capa.clearLayers();
+  let n = 0;
+  for (const r of datos) {
+    if (grupo && r.grupo !== grupo) continue;
+    const fotos = (r.fotos || []).map((f) => `<img src="${escapar(f)}" alt="foto del reporte">`).join('');
+    L.circleMarker([r.lat, r.lon], { radius: 7, color: '#b3261e', fillOpacity: .7 })
+      .bindPopup(`<div class="popup"><b>${escapar(r.grupo)}</b> · ${escapar(r.fecha)}<br>${escapar(r.sintomas)}<br><small>Folio ${escapar(r.id)}</small>${fotos}</div>`)
+      .addTo(capa);
+    n++;
+  }
+  document.getElementById('conteo').textContent = n === 1 ? '1 reporte visible' : `${n} reportes visibles`;
+}
+
+document.getElementById('filtro-grupo').addEventListener('change', pintar);
+fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.registros || []; pintar(); })
+  .catch(() => { document.getElementById('conteo').textContent = 'No se pudieron cargar los reportes.'; });
+</script>
+</body>
+</html>
