@@ -57,7 +57,7 @@
   <section class="form-reporte" id="reportar">
     <h2>Reporta un águila herida o enferma</h2>
     <p class="ayuda">Tu reporte llega a moderación. Si el caso es urgente, llama primero a CONANP o PROFEPA. No publicamos tu nombre ni tu teléfono.</p>
-    <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" novalidate>
+    <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="_subject" value="Reporte de águila real herida o enferma (nacional)">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_next" value="https://aguilarealmexicana.org/reportes.html?reporte=ok#reportar">
@@ -123,8 +123,9 @@
         <label>Tu correo o teléfono (opcional)
           <input name="contacto" type="text" maxlength="100" class="campo">
         </label>
-        <label>Enlace a foto (opcional)
-          <input name="foto" type="url" maxlength="300" class="campo" placeholder="https://">
+        <label>Fotos (opcional, hasta 3)
+          <input id="fotos" name="fotos" type="file" accept="image/*" multiple class="campo">
+          <small id="fotos-aviso" style="color:var(--mid);display:block;margin-top:.3rem;">Quitamos la ubicación GPS de las fotos antes de enviarlas.</small>
         </label>
       </div>
       <label style="margin-top:12px;">Qué observas
@@ -177,6 +178,42 @@ fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.regist
 </script>
 
 <script>
+// Quita metadatos (incluida la ubicación GPS) re-dibujando cada foto en un canvas.
+(async function () {
+  const input = document.getElementById('fotos');
+  const aviso = document.getElementById('fotos-aviso');
+  if (!input) return;
+  input.addEventListener('change', async () => {
+    const archivos = Array.from(input.files || []);
+    if (archivos.length > 3) {
+      aviso.textContent = 'Solo puedes enviar hasta 3 fotos. Quita algunas.';
+      aviso.style.color = '#b3261e';
+      input.value = '';
+      return;
+    }
+    if (!archivos.length) return;
+    try {
+      const limpias = [];
+      for (const f of archivos) {
+        const bmp = await createImageBitmap(f);
+        const c = document.createElement('canvas');
+        c.width = bmp.width; c.height = bmp.height;
+        c.getContext('2d').drawImage(bmp, 0, 0);
+        const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+        limpias.push(new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+      }
+      const dt = new DataTransfer();
+      limpias.forEach((f) => dt.items.add(f));
+      input.files = dt.files;
+      aviso.textContent = limpias.length + ' foto(s) lista(s). Se quitó su ubicación GPS.';
+      aviso.style.color = 'var(--mid)';
+    } catch (e) {
+      input.value = '';
+      aviso.textContent = 'No pudimos procesar esa imagen. Prueba con otra foto o envíala por WhatsApp.';
+      aviso.style.color = '#b3261e';
+    }
+  });
+})();
 if (new URLSearchParams(location.search).get('reporte') === 'ok') {
   const aviso = document.createElement('div');
   aviso.className = 'ok';
