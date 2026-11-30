@@ -4673,6 +4673,75 @@
   </div>
 </section>
 
+<!-- REPORTE DE ÁGUILAS HERIDAS -->
+<section id="reporte-heridas" style="background:var(--white); padding:4.5rem 1.5rem;">
+  <div class="section-label">Sección 08d · Emergencias</div>
+  <h2 class="section-title">¿Viste un águila<br><em>herida o en peligro?</em></h2>
+  <p style="max-width:720px; font-size:1.02rem; color:var(--text-mid); line-height:1.7; margin-bottom:2rem;">
+    Sigue estos pasos. Están basados en el protocolo técnico de prospección, monitoreo y atención de contingencias del águila real en México (CONANP, 2018).
+  </p>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.2rem; margin-bottom:2rem;">
+    <div style="background:var(--light-bg); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem;">
+      <div style="font-family:'Poppins',sans-serif; font-weight:700; color:var(--gold-dark); margin-bottom:0.4rem;">1 · Observa a distancia</div>
+      <p style="font-size:0.94rem; line-height:1.6; margin:0;">Si el ave está quieta, no vuela o arrastra un ala o una pata, probablemente necesita ayuda. Mantén distancia, evita que se acerquen personas o perros y no le des comida.</p>
+    </div>
+    <div style="background:var(--light-bg); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem;">
+      <div style="font-family:'Poppins',sans-serif; font-weight:700; color:var(--gold-dark); margin-bottom:0.4rem;">2 · Llama a CONANP</div>
+      <p style="font-size:0.94rem; line-height:1.6; margin:0 0 0.5rem;">Teléfono: <strong>(55) 5449 7000</strong> <em style="font-size:0.85rem;">(verificar antes de publicar)</em></p>
+      <p style="font-size:0.9rem; line-height:1.6; margin:0;">Ten a la mano: tu nombre y teléfono, municipio o punto de referencia, lo que observas (heridas, vuelo, patas) y la hora en que lo viste.</p>
+    </div>
+    <div style="background:var(--light-bg); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem;">
+      <div style="font-family:'Poppins',sans-serif; font-weight:700; color:var(--gold-dark); margin-bottom:0.4rem;">3 · No la guardes en casa</div>
+      <p style="font-size:0.94rem; line-height:1.6; margin:0;">Cuidar un águila real sin permiso de la autoridad federal es ilegal. Si es necesario captura o manejo, hazlo solo con personal capacitado o siguiendo el protocolo completo.</p>
+    </div>
+    <div style="background:var(--light-bg); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.2rem;">
+      <div style="font-family:'Poppins',sans-serif; font-weight:700; color:var(--gold-dark); margin-bottom:0.4rem;">Si fue baleada o envenenada</div>
+      <p style="font-size:0.94rem; line-height:1.6; margin:0;">Repórtalo a las autoridades competentes (PROFEPA y la Fiscalía ambiental). No muevas el cadáver ni toques la evidencia; toma fotos a distancia.</p>
+    </div>
+  </div>
+
+  <div style="background:var(--light-bg); border:1px solid var(--border); border-radius:14px; padding:1.5rem;">
+    <h3 style="font-family:'Poppins',sans-serif; font-size:1.2rem; color:var(--brown-dark); margin:0 0 0.4rem;">Reporta un águila herida</h3>
+    <p style="font-size:0.92rem; color:var(--text-mid); margin:0 0 1.2rem;">Para ubicación usa municipio o un punto de referencia. No envíes coordenadas exactas de nidos.</p>
+    <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" novalidate>
+      <input type="hidden" name="_subject" value="Reporte de águila real herida o en peligro">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="https://aguilarealmexicana.org/index.html?reporte=ok#reporte-heridas">
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:0.9rem;">
+        <label style="font-size:0.9rem;">Tipo de caso
+          <select name="tipo" required style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+            <option value="herida">Águila herida o sin poder volar</option>
+            <option value="muerta">Águila muerta</option>
+            <option value="baleada">Baleada o envenenada</option>
+            <option value="otro">Otro</option>
+          </select>
+        </label>
+        <label style="font-size:0.9rem;">Municipio
+          <input name="municipio" type="text" maxlength="80" required style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+        </label>
+        <label style="font-size:0.9rem;">Punto de referencia
+          <input name="referencia" type="text" maxlength="150" style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+        </label>
+        <label style="font-size:0.9rem;">Fecha y hora en que lo viste
+          <input name="fecha_hora" type="text" maxlength="60" style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+        </label>
+        <label style="font-size:0.9rem;">Tu nombre
+          <input name="nombre" type="text" maxlength="100" required style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+        </label>
+        <label style="font-size:0.9rem;">Tu teléfono (opcional)
+          <input name="telefono" type="tel" maxlength="20" style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+        </label>
+      </div>
+      <label style="display:block; font-size:0.9rem; margin-top:0.9rem;">Qué observas
+        <textarea name="descripcion" rows="4" maxlength="1000" required style="width:100%; padding:0.55rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;"></textarea>
+      </label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute; left:-9999px; width:1px; height:1px;">
+      <button type="submit" style="margin-top:1rem; background:var(--gold-dark, #b8862e); color:#fff; border:0; border-radius:8px; padding:0.75rem 1.4rem; font-family:'Poppins',sans-serif; font-weight:600; cursor:pointer;">Enviar reporte</button>
+    </form>
+  </div>
+</section>
+
 <!-- ACTIVIDADES -->
 <section id="actividades" style="background:var(--white); padding:4.5rem 1.5rem;">
   <div class="section-label">Sección 08c · Actividades</div>
