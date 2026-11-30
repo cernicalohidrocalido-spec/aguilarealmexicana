@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reportes zoosanitarios · Águila Real Mexicana</title>
-<meta name="description" content="Mapa de reportes ciudadanos aprobados por moderación en Aguascalientes. Ubicaciones generalizadas.">
+<title>Reportes de águilas reales heridas o enfermas · Águila Real Mexicana</title>
+<meta name="description" content="Mapa nacional de reportes aprobados de águilas reales heridas o enfermas. Ubicaciones generalizadas.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
   main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
   h1{font-size:1.5rem;color:var(--brown);margin:.2rem 0 .3rem}
   .sub{color:var(--mid);margin:0 0 1rem;font-size:.95rem}
+  .alerta{background:#fff4e5;border:1px solid #e8c48a;border-radius:10px;padding:12px 14px;font-size:.92rem;margin:0 0 16px}
   .controles{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
   select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   #mapa{height:62vh;min-height:360px;border-radius:14px;border:1px solid var(--line)}
@@ -30,47 +31,59 @@
   <a href="contacto.html">✉ Contacto</a>
 </header>
 <main>
-  <h1>Reportes zoosanitarios en Aguascalientes</h1>
-  <p class="sub">Reportes ciudadanos aprobados por moderación. Las ubicaciones están generalizadas para proteger a las aves y a las personas.</p>
+  <h1>Águilas reales heridas o enfermas reportadas en México</h1>
+  <p class="sub">Reportes aprobados por moderación. Las ubicaciones están generalizadas para proteger a las aves.</p>
+  <div class="alerta">
+    <strong>¿Encontraste un águila herida o enferma?</strong> No la toques ni le des de comer. Llama a CONANP al (55) 5449 7000 o a PROFEPA, y sigue el
+    <a href="index.html#reporte-heridas" style="color:var(--gold);font-weight:600;">protocolo de atención</a>. Este mapa no sustituye la llamada de emergencia.
+  </div>
   <div class="controles">
-    <label>Grupo
-      <select id="filtro-grupo">
-        <option value="">Todos</option>
-        <option>Aves</option><option>Cerdos</option><option>Fauna silvestre</option>
-      </select>
+    <label>Estado
+      <select id="filtro-estado"><option value="">Todo México</option></select>
     </label>
     <span id="conteo" style="color:var(--mid);font-size:.9rem;"></span>
   </div>
   <div id="mapa"></div>
-  <p class="aviso">¿Viste un águila herida o en peligro? Consulta el <a href="index.html#reporte-heridas" style="color:var(--gold);font-weight:600;">protocolo y los números de contacto</a>. Este mapa no diagnostica. Datos abiertos bajo licencia CC BY 4.0.</p>
+  <p class="aviso">Datos abiertos bajo licencia CC BY 4.0. Este mapa no diagnostica enfermedades. Reportes aprobados a partir de la fecha de publicación del sitio.</p>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const mapa = L.map('mapa').setView([21.88, -102.29], 9);
+const mapa = L.map('mapa').setView([23.6, -102.5], 5);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapa);
 const capa = L.layerGroup().addTo(mapa);
 let datos = [];
 
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
+function llenarEstados() {
+  const select = document.getElementById('filtro-estado');
+  const estados = [...new Set(datos.map((r) => r.estado).filter(Boolean))].sort();
+  for (const e of estados) {
+    const opt = document.createElement('option');
+    opt.value = e;
+    opt.textContent = e;
+    select.appendChild(opt);
+  }
+}
+
 function pintar() {
-  const grupo = document.getElementById('filtro-grupo').value;
+  const estado = document.getElementById('filtro-estado').value;
   capa.clearLayers();
   let n = 0;
   for (const r of datos) {
-    if (grupo && r.grupo !== grupo) continue;
+    if (estado && r.estado !== estado) continue;
     const fotos = (r.fotos || []).map((f) => `<img src="${escapar(f)}" alt="foto del reporte">`).join('');
     L.circleMarker([r.lat, r.lon], { radius: 7, color: '#b3261e', fillOpacity: .7 })
-      .bindPopup(`<div class="popup"><b>${escapar(r.grupo)}</b> · ${escapar(r.fecha)}<br>${escapar(r.sintomas)}<br><small>Folio ${escapar(r.id)}</small>${fotos}</div>`)
+      .bindPopup(`<div class="popup"><b>Águila real</b> · ${escapar(r.fecha)}<br>${escapar(r.estado)}<br>${escapar(r.sintomas)}<br><small>Folio ${escapar(r.id)}</small>${fotos}</div>`)
       .addTo(capa);
     n++;
   }
   document.getElementById('conteo').textContent = n === 1 ? '1 reporte visible' : `${n} reportes visibles`;
 }
 
-document.getElementById('filtro-grupo').addEventListener('change', pintar);
-fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.registros || []; pintar(); })
+document.getElementById('filtro-estado').addEventListener('change', pintar);
+fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.registros || []; llenarEstados(); pintar(); })
   .catch(() => { document.getElementById('conteo').textContent = 'No se pudieron cargar los reportes.'; });
 </script>
 </body>
