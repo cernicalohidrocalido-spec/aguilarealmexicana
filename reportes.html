@@ -156,7 +156,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const mapa = L.map('mapa').setView([23.6, -102.5], 5);
+const MEXICO = L.latLngBounds([14.3, -118.6], [32.8, -86.5]);
+const mapa = L.map('mapa', { minZoom: 4, maxBounds: MEXICO.pad(0.1), maxBoundsViscosity: 0.8 });
+mapa.fitBounds(MEXICO);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapa);
 const capa = L.layerGroup().addTo(mapa);
 let datos = [];
