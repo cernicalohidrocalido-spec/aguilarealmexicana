@@ -263,9 +263,36 @@ dlg.querySelector('form').addEventListener('submit', (e) => {
     coords.focus();
     return;
   }
+  e.preventDefault();
   const btn = dlg.querySelector('button[type="submit"]');
+  const textoBtn = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Enviando… no cierres esta ventana';
+  const datos = new FormData(e.target);
+  fetch(e.target.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body: datos
+  })
+    .then((r) => r.json())
+    .then((j) => {
+      if (String(j.success) !== 'true') throw new Error(j.message || 'Envío rechazado');
+      e.target.reset();
+      dlg.close();
+      const aviso = document.createElement('div');
+      aviso.className = 'ok';
+      aviso.textContent = 'Gracias. Recibimos tu reporte y lo revisaremos antes de publicarlo en el mapa.';
+      document.querySelector('.controles').before(aviso);
+      aviso.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })
+    .catch(() => {
+      ubicAviso.textContent = 'No se pudo enviar el reporte. Revisa tu conexión e intenta de nuevo.';
+      ubicAviso.style.color = '#b3261e';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = textoBtn;
+    });
 });
 document.getElementById('abrir-reporte').addEventListener('click', () => dlg.showModal());
 dlg.querySelector('.cerrar').addEventListener('click', () => dlg.close());
