@@ -236,6 +236,12 @@
     transition: background 0.18s;
   }
   .nav-right a.nav-apoyar:hover { background: #004d32; }
+  .nav-right a.nav-reportes {
+    border: 1px solid var(--gold); color: var(--gold); font-weight: 700;
+    padding: 0.4rem 0.9rem; border-radius: 4px; font-size: 0.8rem;
+    text-decoration: none; white-space: nowrap;
+  }
+  .nav-right a.nav-reportes:hover { background: rgba(184,134,46,0.15); }
   .nav-right a.nav-chrysaetos {
     color: var(--gold);
     font-style: italic; font-size: 0.78rem;
@@ -2116,7 +2122,7 @@
     /* === NAV MÓVIL === */
     nav { padding: 0 1rem; height: 60px; flex-direction:row; align-items:center; }
     .nav-row2 { display: none !important; }   /* ocultar fila de grupos en móvil */
-    .nav-right a.nav-apoyar, .nav-right a.nav-chrysaetos { display: none !important; } /* ya están en el drawer móvil */
+    .nav-right a.nav-apoyar, .nav-right a.nav-reportes, .nav-right a.nav-chrysaetos { display: none !important; } /* ya están en el drawer móvil */
     nav .nav-right .nav-toggle,
     .nav-toggle { display: flex !important; flex-direction:column; justify-content:center; align-items:center; } /* mostrar hamburguesa */
     .galeria-strip { grid-template-columns: 1fr 1fr; height: auto; }
@@ -2595,6 +2601,7 @@
     <div class="nav-right">
       <button type="button" class="nav-sec-toggle" id="navSecToggle" aria-expanded="false" aria-controls="mainNav">☰ Secciones ▾</button>
       <a href="contacto.html" class="nav-contacto">✉ Contacto</a>
+      <a href="reportes.html" class="nav-reportes">🗺 Reportes</a>
       <a href="#apoya" class="nav-apoyar">♥ Apoyar</a>
       <a href="https://chrysaetos.mx" target="_blank" rel="noopener" class="nav-chrysaetos">← Chrysaetos</a>
       <select class="lang-select" id="langSelect" aria-label="Idioma" onchange="setLang(this.value)">
@@ -2713,6 +2720,7 @@
   <a href="#ninos"          onclick="closeNavMenu()"><span class="mico">🌟</span>Para Niños</a>
   <a href="#creditos"       onclick="closeNavMenu()"><span class="mico">📜</span>Créditos</a>
 
+  <a href="reportes.html"   onclick="closeNavMenu()"><span class="mico">🗺</span>Reportes de águilas</a>
   <a href="#apoya"          onclick="closeNavMenu()" class="m-apoyar">♥ Apoyar la conservación</a>
   <a href="contacto.html"  onclick="closeNavMenu()"><span class="mico">✉️</span>Contacto</a>
   <a href="https://chrysaetos.mx" target="_blank" rel="noopener" class="m-chrysaetos"><span class="mico">←</span>Chrysaetos.mx</a>
