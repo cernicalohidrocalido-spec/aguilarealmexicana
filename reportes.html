@@ -22,13 +22,17 @@
   select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   #mapa{height:62vh;min-height:360px;border-radius:14px;border:1px solid var(--line)}
   .aviso{font-size:.85rem;color:var(--mid);margin-top:12px;line-height:1.6}
-  .form-reporte{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
   .form-reporte h2{font-size:1.2rem;color:var(--brown);margin:0 0 .3rem}
   .form-reporte .ayuda{font-size:.9rem;color:var(--mid);margin:0 0 14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
   .grid label,.form-reporte > label{font-size:.9rem;display:block}
   .campo{width:100%;padding:.55rem;border-radius:8px;border:1px solid var(--line);margin-top:.25rem;font:inherit;background:#fff}
   .btn{margin-top:14px;background:var(--gold);color:#fff;border:0;border-radius:8px;padding:.75rem 1.4rem;font:inherit;font-weight:600;cursor:pointer}
+  .mapa-wrap{position:relative}
+  .btn-flotante{position:absolute;top:12px;right:12px;z-index:1000;background:var(--gold);color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  dialog.form-reporte{width:min(560px,92vw);max-height:88vh;overflow:auto;border:0;border-radius:14px;padding:22px 18px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);margin:auto;color:var(--ink);background:var(--card)}
+  dialog.form-reporte::backdrop{background:rgba(14,42,71,.55)}
+  .cerrar{position:absolute;top:6px;right:10px;background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;color:var(--mid)}
   .ok{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px 14px;margin:0 0 16px}
   .popup img{max-width:220px;display:block;margin-top:6px;border-radius:6px}
 </style>
@@ -51,11 +55,15 @@
     </label>
     <span id="conteo" style="color:var(--mid);font-size:.9rem;"></span>
   </div>
-  <div id="mapa"></div>
+  <div class="mapa-wrap">
+    <div id="mapa"></div>
+    <button type="button" id="abrir-reporte" class="btn-flotante">+ Hacer un reporte</button>
+  </div>
   <p class="aviso">Consulta el <a href="protocolo-aguila-herida.html" style="color:var(--gold);font-weight:600;">protocolo y los números de contacto</a>. Datos abiertos bajo licencia CC BY 4.0. Este mapa no diagnostica enfermedades. Reportes aprobados a partir de la fecha de publicación del sitio.</p>
 
-  <section class="form-reporte" id="reportar">
-    <h2>Reporta un águila herida o enferma</h2>
+  <dialog class="form-reporte" id="dlg-reporte" aria-labelledby="tit-reporte">
+    <button type="button" class="cerrar" aria-label="Cerrar">×</button>
+    <h2 id="tit-reporte">Reporta un águila herida o enferma</h2>
     <p class="ayuda">Tu reporte llega a moderación. Si el caso es urgente, llama primero a CONANP o PROFEPA. No publicamos tu nombre ni tu teléfono.</p>
     <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="_subject" value="Reporte de águila real herida o enferma (nacional)">
@@ -134,7 +142,7 @@
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;">
       <button type="submit" class="btn">Enviar reporte</button>
     </form>
-  </section>
+  </dialog>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -214,11 +222,16 @@ fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.regist
     }
   });
 })();
+const dlg = document.getElementById('dlg-reporte');
+document.getElementById('abrir-reporte').addEventListener('click', () => dlg.showModal());
+dlg.querySelector('.cerrar').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+if (location.hash === '#reportar') dlg.showModal();
 if (new URLSearchParams(location.search).get('reporte') === 'ok') {
   const aviso = document.createElement('div');
   aviso.className = 'ok';
   aviso.textContent = 'Gracias. Recibimos tu reporte y lo revisaremos antes de publicarlo en el mapa.';
-  document.querySelector('.form-reporte').prepend(aviso);
+  document.querySelector('.controles').before(aviso);
 }
 </script>
 </body>
