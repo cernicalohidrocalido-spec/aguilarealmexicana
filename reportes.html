@@ -22,6 +22,14 @@
   select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card)}
   #mapa{height:62vh;min-height:360px;border-radius:14px;border:1px solid var(--line)}
   .aviso{font-size:.85rem;color:var(--mid);margin-top:12px;line-height:1.6}
+  .form-reporte{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
+  .form-reporte h2{font-size:1.2rem;color:var(--brown);margin:0 0 .3rem}
+  .form-reporte .ayuda{font-size:.9rem;color:var(--mid);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .grid label,.form-reporte > label{font-size:.9rem;display:block}
+  .campo{width:100%;padding:.55rem;border-radius:8px;border:1px solid var(--line);margin-top:.25rem;font:inherit;background:#fff}
+  .btn{margin-top:14px;background:var(--gold);color:#fff;border:0;border-radius:8px;padding:.75rem 1.4rem;font:inherit;font-weight:600;cursor:pointer}
+  .ok{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px 14px;margin:0 0 16px}
   .popup img{max-width:220px;display:block;margin-top:6px;border-radius:6px}
 </style>
 </head>
@@ -45,6 +53,87 @@
   </div>
   <div id="mapa"></div>
   <p class="aviso">Consulta el <a href="protocolo-aguila-herida.html" style="color:var(--gold);font-weight:600;">protocolo y los números de contacto</a>. Datos abiertos bajo licencia CC BY 4.0. Este mapa no diagnostica enfermedades. Reportes aprobados a partir de la fecha de publicación del sitio.</p>
+
+  <section class="form-reporte" id="reportar">
+    <h2>Reporta un águila herida o enferma</h2>
+    <p class="ayuda">Tu reporte llega a moderación. Si el caso es urgente, llama primero a CONANP o PROFEPA. No publicamos tu nombre ni tu teléfono.</p>
+    <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" novalidate>
+      <input type="hidden" name="_subject" value="Reporte de águila real herida o enferma (nacional)">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="https://aguilarealmexicana.org/reportes.html?reporte=ok#reportar">
+      <div class="grid">
+        <label>Tipo de caso
+          <select name="tipo" required class="campo">
+            <option value="herida">Águila herida o sin poder volar</option>
+            <option value="enferma">Águila con signos de enfermedad</option>
+            <option value="muerta">Águila muerta</option>
+            <option value="baleada">Baleada o envenenada</option>
+            <option value="otro">Otro</option>
+          </select>
+        </label>
+        <label>Estado
+          <select name="estado" required class="campo">
+            <option value="">Selecciona</option>
+            <option>Aguascalientes</option>
+            <option>Baja California</option>
+            <option>Baja California Sur</option>
+            <option>Campeche</option>
+            <option>Chiapas</option>
+            <option>Chihuahua</option>
+            <option>Ciudad de México</option>
+            <option>Coahuila</option>
+            <option>Colima</option>
+            <option>Durango</option>
+            <option>Guanajuato</option>
+            <option>Guerrero</option>
+            <option>Hidalgo</option>
+            <option>Jalisco</option>
+            <option>Estado de México</option>
+            <option>Michoacán</option>
+            <option>Morelos</option>
+            <option>Nayarit</option>
+            <option>Nuevo León</option>
+            <option>Oaxaca</option>
+            <option>Puebla</option>
+            <option>Querétaro</option>
+            <option>Quintana Roo</option>
+            <option>San Luis Potosí</option>
+            <option>Sinaloa</option>
+            <option>Sonora</option>
+            <option>Tabasco</option>
+            <option>Tamaulipas</option>
+            <option>Tlaxcala</option>
+            <option>Veracruz</option>
+            <option>Yucatán</option>
+            <option>Zacatecas</option>
+          </select>
+        </label>
+        <label>Municipio
+          <input name="municipio" type="text" maxlength="80" required class="campo">
+        </label>
+        <label>Punto de referencia
+          <input name="referencia" type="text" maxlength="150" class="campo">
+        </label>
+        <label>Fecha y hora en que lo viste
+          <input name="fecha_hora" type="text" maxlength="60" class="campo">
+        </label>
+        <label>Tu nombre
+          <input name="nombre" type="text" maxlength="100" required class="campo">
+        </label>
+        <label>Tu correo o teléfono (opcional)
+          <input name="contacto" type="text" maxlength="100" class="campo">
+        </label>
+        <label>Enlace a foto (opcional)
+          <input name="foto" type="url" maxlength="300" class="campo" placeholder="https://">
+        </label>
+      </div>
+      <label style="margin-top:12px;">Qué observas
+        <textarea name="descripcion" rows="4" maxlength="1000" required class="campo"></textarea>
+      </label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;">
+      <button type="submit" class="btn">Enviar reporte</button>
+    </form>
+  </section>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -85,6 +174,15 @@ function pintar() {
 document.getElementById('filtro-estado').addEventListener('change', pintar);
 fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.registros || []; llenarEstados(); pintar(); })
   .catch(() => { document.getElementById('conteo').textContent = 'No se pudieron cargar los reportes.'; });
+</script>
+
+<script>
+if (new URLSearchParams(location.search).get('reporte') === 'ok') {
+  const aviso = document.createElement('div');
+  aviso.className = 'ok';
+  aviso.textContent = 'Gracias. Recibimos tu reporte y lo revisaremos antes de publicarlo en el mapa.';
+  document.querySelector('.form-reporte').prepend(aviso);
+}
 </script>
 </body>
 </html>
