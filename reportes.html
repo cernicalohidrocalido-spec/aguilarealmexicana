@@ -66,7 +66,7 @@
     <button type="button" class="cerrar" aria-label="Cerrar">×</button>
     <h2 id="tit-reporte">Reporta un águila herida o enferma</h2>
     <p class="ayuda">Tu reporte llega a moderación. Si el caso es urgente, llama primero a CONANP o PROFEPA. No publicamos tu nombre ni tu teléfono.</p>
-    <form method="post" action="https://formsubmit.co/luisfelipe.lozano@aguilarealmexicana.org" enctype="multipart/form-data" novalidate>
+    <form method="post" action="" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="_subject" value="Reporte de águila real herida o enferma (nacional)">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_next" value="https://aguilarealmexicana.org/reportes.html?reporte=ok#reportar">
@@ -235,6 +235,7 @@ fetch('data/reportes.json').then((r) => r.json()).then((j) => { datos = j.regist
   });
 })();
 const dlg = document.getElementById('dlg-reporte');
+const REPORTE_ENDPOINT = 'https://us-central1-zoonosis-imbio.cloudfunctions.net/webReporte';
 const coords = document.getElementById('coords');
 const ubicAviso = document.getElementById('ubic-aviso');
 document.getElementById('btn-ubic').addEventListener('click', () => {
@@ -252,7 +253,7 @@ document.getElementById('btn-ubic').addEventListener('click', () => {
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
 });
-dlg.querySelector('form').addEventListener('submit', (e) => {
+dlg.querySelector('form').addEventListener('submit', async (e) => {
   const m = coords.value.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
   const lat = m ? parseFloat(m[1]) : NaN;
   const lon = m ? parseFloat(m[2]) : NaN;
@@ -268,11 +269,25 @@ dlg.querySelector('form').addEventListener('submit', (e) => {
   const textoBtn = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Enviando… no cierres esta ventana';
-  const datos = new FormData(e.target);
-  fetch(e.target.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+  const f = e.target;
+  const campo = (n) => (f.elements[n]?.value || '').trim();
+  const aDataURL = (archivo) => new Promise((ok, err) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = err;
+    r.readAsDataURL(archivo);
+  });
+  const fotos = await Promise.all(Array.from(f.elements['fotos'].files || []).map(aDataURL));
+  const cuerpo = {
+    tipo: campo('tipo'), estado: campo('estado'), municipio: campo('municipio'),
+    referencia: campo('referencia'), fecha_hora: campo('fecha_hora'),
+    nombre: campo('nombre'), contacto: campo('contacto'), descripcion: campo('descripcion'),
+    _honey: campo('_honey'), lat, lon, fotos
+  };
+  fetch(REPORTE_ENDPOINT, {
     method: 'POST',
-    headers: { Accept: 'application/json' },
-    body: datos
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo)
   })
     .then((r) => r.json())
     .then((j) => {
